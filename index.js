@@ -144,10 +144,19 @@ app.put('/api/usuarios/:id', async (req, res) => {
     const { id } = req.params;
     const { nombre, apellido_paterno, apellido_materno, correo, clave } = req.body;
     try {
-        await pool.query(
-            'UPDATE usuarios SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, correo = ?, clave = ? WHERE id = ?',
-            [nombre, apellido_paterno, apellido_materno, correo, clave, id]
-        );
+        if (clave && clave.trim() !== '') {
+            // Con clave nueva
+            await pool.query(
+                'UPDATE usuarios SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, correo = ?, clave = ? WHERE id = ?',
+                [nombre, apellido_paterno, apellido_materno, correo, clave.trim(), id]
+            );
+        } else {
+            // Sin tocar la clave
+            await pool.query(
+                'UPDATE usuarios SET nombre = ?, apellido_paterno = ?, apellido_materno = ?, correo = ? WHERE id = ?',
+                [nombre, apellido_paterno, apellido_materno, correo, id]
+            );
+        }
         res.json({ mensaje: 'Usuario actualizado' });
     } catch (error) {
         res.status(500).json({ error: error.message });
